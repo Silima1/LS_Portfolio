@@ -48,24 +48,93 @@
   }
   const filters = one('#more .filters'),
     more = one('#more'),
-    search = one('.search input');
+    search = one('.project-search input');
+  const compact = all('#more .catalogue > .compact');
+  const count = one('#project-count');
+  const empty = one('#more .empty');
+  const clean = (value) =>
+    value
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+  const index = compact.map((card) =>
+    clean(
+      [
+        card.dataset.tools,
+        card.dataset.category,
+        one('h3', card).textContent,
+        one('.type', card).textContent,
+        one('.summary>p', card).textContent,
+      ].join(' '),
+    ),
+  );
   let category = 'All';
-  filters.hidden = false;
   function filter() {
-    const query = search.value.toLowerCase().trim();
-    const list = all('.compact');
-    for (const card of list) {
-      card.hidden =
-        (category !== 'All' && card.dataset.category !== category) ||
-        !card.textContent.toLowerCase().includes(query);
-    }
-    one('.empty').hidden = list.some((el) => !el.hidden);
+    const terms = clean(search.value).split(' ').filter(Boolean);
+    let matches = 0;
+    compact.forEach((card, j) => {
+      const show =
+        (category === 'All' || card.dataset.category === category) &&
+        terms.every((word) => index[j].includes(word));
+      card.hidden = !show;
+      if (show) matches++;
+    });
+    const constrained = terms.length > 0 || category !== 'All';
+    count.textContent = constrained ? matches + ' / ' + compact.length : String(compact.length);
+    one('#search-summary').textContent = matches + ' of ' + compact.length + ' projects shown';
+    empty.hidden = !constrained || matches !== 0;
   }
-  choose(filters, (key) => {
+  function reset() {
+    category = 'All';
+    search.value = '';
+    pressed(filters, category);
+    filter();
+  }
+  choose(one('.segments', filters), (key) => {
     category = key;
     filter();
   });
   search.addEventListener('input', filter);
+  search.addEventListener('search', filter);
+  one('#reset-search').addEventListener('click', () => {
+    reset();
+    search.focus();
+  });
+  more.addEventListener('toggle', () => {
+    if (!more.open) reset();
+    else filter();
+  });
+  window.addEventListener('pageshow', (ev) => {
+    if (!ev.persisted) reset();
+    else filter();
+  });
+  reset();
+  filters.hidden = false;
+  const workerControls = one('#workers');
+  function workload(key) {
+    const value = key.split(' ')[0];
+    all('.result-set').forEach((el) => {
+      el.hidden = el.dataset.workers !== value;
+    });
+    const rows = all('.result-set:not([hidden]) tbody tr');
+    const costs = rows.map((tr) => parseFloat(tr.cells[2].textContent));
+    const worst = rows[costs.indexOf(Math.max(...costs))];
+    one('#load-result').textContent =
+      key +
+      ' · ' +
+      worst.cells[0].textContent.trim() +
+      ' had the highest p99 at ' +
+      worst.cells[2].textContent +
+      '. ' +
+      (value === '1'
+        ? 'Switch to 10 workers to compare contention.'
+        : 'These measurements include local scheduling delays. Worker count does not equal throughput.');
+  }
+  choose(workerControls, workload);
+  workload('1 worker');
+  workerControls.hidden = false;
   const panel = one('#cred-actions');
   panel.hidden = false;
   function credentials(group) {
@@ -77,7 +146,7 @@
     one('.readout').textContent = count + ' entries';
   }
   choose(panel, credentials);
-  credentials('LinkedIn');
+  credentials('Core credentials');
   const modal = one('dialog'),
     copy = one('.modal-copy');
   function openProject(project) {
@@ -116,10 +185,7 @@
     if (item?.matches('.project')) {
       if (more.contains(item)) {
         more.open = true;
-        category = 'All';
-        search.value = '';
-        pressed(filters, category);
-        filter();
+        reset();
       }
       item.scrollIntoView({ block: 'center', behavior: 'instant' });
       openProject(item);

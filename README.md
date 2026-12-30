@@ -9,12 +9,18 @@ AI Systems Engineer at LynxMind and PhD researcher at FEUP and INESC TEC, Porto.
 | Project | Question | Evidence |
 | --- | --- | --- |
 | [LAIOP](https://leo-silima.netlify.app/#laiop) | How can an incident assistant protect data and limit access to tools? | Implementation notes on LiteLLM, structured responses and permissions |
-| [Pardinus](https://leo-silima.netlify.app/#pardinus) | Can an operator still investigate an incident during a model outage? | Checkmk integration and fallback design |
-| [Out-of-distribution detection](https://leo-silima.netlify.app/#benchmark) | Does the preferred detector change with the operating threshold? | [Code and report](https://github.com/Silima1/OOD_DETECTION_CV_PROJECT) with Luís Lucas |
-| [Wireless networks](https://leo-silima.netlify.app/#wifi) | How do density and propagation affect delay and throughput? | [Experimental matrix and results](https://github.com/Silima1/ns3-wifi-density-propagation-study) |
-| [Credit risk](https://leo-silima.netlify.app/#credit-risk) | How can an analyst inspect a prediction and changes in the population? | [FastAPI and React prototype](https://github.com/Silima1/credit-risk-intelligence-platform) |
+| [Enterprise RAG and Agentic Search](https://leo-silima.netlify.app/#rag) | Was the supporting evidence retrieved? | Retrieval depth, citation quality and cost |
+| [Out-of-distribution detection](https://leo-silima.netlify.app/#ood) | Does the preferred detector change with the operating threshold? | [Code and report](https://github.com/Silima1/OOD_DETECTION_CV_PROJECT) with Luís Lucas |
+| [MLOps on Kubernetes](https://leo-silima.netlify.app/#mlops) | Could training demand delay inference? | Versioned training, capacity isolation and canary release criteria |
+| [Multi-agent orchestration](https://leo-silima.netlify.app/#agents) | How can a reviewer accept a proposal without inheriting broad permissions? | Typed delegation, scope limits and approval |
 
-The case studies distinguish completed work from proposed experiments. Each proposed experiment appears under **Next test I’d run**. The doctoral research is ongoing.
+Each project examines a tenfold increase in demand, the main trade-off, an architecture decision and changes for a future release. The [secondary collection](https://leo-silima.netlify.app/#more) contains 14 more projects with filters, search and project notes. Public code links appear where available.
+
+## Reliability and research evidence
+
+The [engineering lab](engineering-lab.zip) contains eight LangGraph tests, three synthetic workflows, raw timing data for 3,000 local invocations, estimated token costs, an aggregate PdM-CPS report and reproduction instructions. The timings exclude inference and network calls. Proposed tooling is identified separately from the controls implemented in the example.
+
+[The PdM-CPS study](https://leo-silima.netlify.app/#pdm-study) combines simulated industrial assets with measured HTTP timings from the [public demonstration](https://github.com/Silima1/pdm-cps-live-demo). The [failure analysis](https://leo-silima.netlify.app/#lessons) also covers image detection and [missing Wi-Fi simulation runs](https://github.com/Silima1/ns3-wifi-density-propagation-study).
 
 ## Reproducing the chart
 
@@ -32,4 +38,4 @@ The assistant runs separately on Cloudflare. Its portfolio reader uses plain `h3
 
 ## Assets
 
-The illustrated header is a decorative mathematical surface. Only the research chart displays study measurements. The portrait and public résumé are included locally. The Inter, Manrope and DM Mono licences are in `fonts/`.
+The illustrated header is a decorative mathematical surface. The OOD chart, simulation report and LangGraph tables use separate datasets. The portrait and public résumé are included locally. The Inter, Manrope and DM Mono licences are in `fonts/`.

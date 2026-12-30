@@ -14,7 +14,18 @@ test('Internal links point to unique anchors and local files', () => {
     if (name.startsWith('#')) assert.ok(ids.includes(name.slice(1)), name);
     else if (!/^(?:https:|mailto:|tel:)/.test(name)) assert.ok(existsSync(new URL(name, base)), name);
   }
-  for (const id of ['portfolio', 'credentials', 'leo-ai', 'research', 'benchmark', 'contacto'])
+  for (const id of [
+    'portfolio',
+    'credentials',
+    'leo-ai',
+    'research',
+    'benchmark',
+    'more',
+    'reliability',
+    'pdm-study',
+    'lessons',
+    'contacto',
+  ])
     assert.ok(ids.includes(id));
 });
 test('Public CV is a PDF', () => {
@@ -30,11 +41,12 @@ test('Project and credential headings stay readable by Leo.ai', () => {
   const titles = (s) => collect(/<h3\b[^>]*>([^<>]{2,165})<\/h3>/gi, s).map((t) => t.trim());
   const projects = titles(section('portfolio'));
   const credentials = titles(section('credentials').split('Advanced Training &amp; Certifications')[1]);
-  assert.ok(projects.length >= 18);
+  assert.ok(projects.length === 19);
   assert.equal(new Set(projects).size, projects.length);
-  assert.ok(credentials.length >= 24);
+  assert.ok(credentials.length === 24);
   assert.equal(new Set(credentials).size, credentials.length);
-  assert.equal(collect(/<article class="credential" data-group="(LinkedIn)">/g).length, 7);
+  assert.equal(collect(/<article class="credential" data-group="(Core credentials)">/g).length, 6);
+  assert.equal(collect(/<article class="credential" data-group="(Additional training)">/g).length, 18);
   assert.ok(credentials.includes('Microsoft Certified: DevOps Engineer Expert'));
   assert.ok(credentials.includes('Certified Ethical Hacker (CEH) v.12'));
 });
@@ -70,4 +82,34 @@ test('Profile metadata is valid and links to the professional profile', () => {
   const profile = JSON.parse(raw);
   assert.equal(profile.mainEntity.name, 'Leonel Olímpio Silima');
   assert.ok(profile.mainEntity.sameAs.includes('https://github.com/Silima1'));
+});
+test('The five cases include four decisions each and the collection starts with all its cards', () => {
+  const featured = collect(/class="project featured"\s+id="([^"]+)"/g);
+  assert.deepEqual(featured, ['laiop', 'rag', 'ood', 'mlops', 'agents']);
+  const cards = collect(/class="project compact"\s+id="([^"]+)"/g);
+  assert.equal(cards.length, 14);
+  assert.equal(cards[0], 'pdm');
+  assert.equal(Number(html.match(/id="project-count">(\d+)/)[1]), cards.length);
+  assert.equal(collect(/What I would do differently in production/g).length, 5);
+  assert.equal(collect(/<dt>/g).length, 20);
+  assert.ok(!html.includes('No matches'));
+  assert.ok(html.includes('Bachelor’s Degree in Computer Engineering'));
+});
+test('Both local workload tables, the demo and the lab package are present', () => {
+  assert.deepEqual(collect(/data-workers="(\d+)"/g), ['1', '10']);
+  for (const value of [
+    '206.24 ms',
+    '7.73%',
+    '541.97 ms',
+    '954.02 ms',
+    '0.0000392',
+    '10 workers',
+    'Four trust boundaries in LangGraph',
+  ])
+    assert.ok(html.includes(value), value);
+  const bytes = readFileSync(new URL('engineering-lab.zip', base));
+  assert.equal(bytes.subarray(0, 2).toString(), 'PK');
+  for (const name of ['test_controls.py', 'pdm_report.py', 'results.json', 'timings.csv'])
+    assert.ok(bytes.includes(name));
+  assert.ok(!bytes.includes('events.jsonl'));
 });
